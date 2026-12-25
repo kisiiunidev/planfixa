@@ -22,21 +22,18 @@ PROJECTS = [
     {
         "image": "image_3",
         "alt": "Verde Botanicals brand identity and packaging",
-        "category": "Brand Identity",
         "title": "Verde Botanicals",
         "text": "Logo system, embossed packaging, and retail lookbook for a skincare launch."
     },
     {
         "image": "image_4",
         "alt": "Kanso Analytics responsive web application",
-        "category": "Web Development",
         "title": "Kanso Analytics",
         "text": "Responsive marketing site and interactive product dashboard for a B2B SaaS team."
     },
     {
         "image": "image_5",
         "alt": "Hilford Press online bookstore interface",
-        "category": "E-Commerce",
         "title": "Hilford Press Store",
         "text": "Editorial catalog system and mobile-first storefront for an independent publisher."
     }

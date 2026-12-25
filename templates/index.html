@@ -50,7 +50,6 @@
         <article class="card">
           <img loading="lazy" src="{{ url_for('static', filename='img/' ~ project.image ~ '.webp') }}" alt="{{ project.alt }}">
           <div class="card-body">
-            <span class="tag">{{ project.category }}</span>
             <h3>{{ project.title }}</h3>
             <p class="muted">{{ project.text }}</p>
             <a class="more label" href="#contact">Request similar work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg></a>
