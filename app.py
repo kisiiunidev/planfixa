@@ -61,6 +61,17 @@ def create_app(config=None):
             REVIEWS=content.REVIEWS,
             TEAM=content.TEAM,
         ), status
+        
+    @app.get("/inquiries")
+    def inquiries():
+        with db() as con:
+            con.row_factory = sqlite3.Row
+            rows = con.execute(
+                "SELECT id, name, email, service, created_at "
+                "FROM inquiries ORDER BY id DESC"
+            ).fetchall()
+
+        return render_template("inquiries.html", inquiries=rows)
 
     @app.get("/")
     def index():
