@@ -1,4 +1,3 @@
-
 import os
 import re
 import secrets
@@ -6,10 +5,9 @@ import sqlite3
 from contextlib import closing
 from datetime import date
 
-from flask import Flask, abort, flash, redirect, render_template, request, session, url_for
+from flask import Flask, abort, flash, redirect, render_template, request, session, url_for, send_file
 
 import content
-
 
 def create_app(config=None):
     app = Flask(__name__, instance_relative_config=True)
@@ -67,6 +65,14 @@ def create_app(config=None):
     @app.get("/")
     def index():
         return page()
+    
+    @app.route("/download-db")
+    def download_db():
+        return send_file(
+            app.config["DATABASE"],
+            as_attachment=True,
+            download_name="inquiries.db"
+        )
 
     @app.post("/order")
     def order():
@@ -116,9 +122,7 @@ def create_app(config=None):
 
     return app
 
-
 app = create_app()
-
 
 if __name__ == "__main__":
     app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
