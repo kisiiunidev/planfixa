@@ -1,44 +1,89 @@
 import os
 import re
+import csv
+import json
 import secrets
-import sqlite3
-from contextlib import closing
-from datetime import date
+import io
 
-from flask import Flask, abort, flash, redirect, render_template, request, session, url_for, send_file
+from functools import wraps
+from datetime import date, datetime, timezone
+
+import firebase_admin
+from firebase_admin import credentials, firestore
+
+from flask import (
+    Flask, abort, flash, redirect, render_template,
+    request, session, url_for, send_file, Response
+)
 
 import content
 
-def create_app(config=None):
-    app = Flask(__name__, instance_relative_config=True)
 
-    instance_path = (
-        "/tmp/instance"
-        if os.environ.get("VERCEL")
-        else app.instance_path
-    )
+def initialize_firebase():
+    try:
+        firebase_admin.get_app()
+    except ValueError:
+        service_account = os.environ.get("FIREBASE_SERVICE_ACCOUNT")
+
+        if service_account:
+            credentials_data = json.loads(service_account)
+            cred = credentials.Certificate(credentials_data)
+
+        elif os.environ.get("FIREBASE_SERVICE_ACCOUNT_FILE"):
+            cred = credentials.Certificate(
+                os.environ["FIREBASE_SERVICE_ACCOUNT_FILE"]
+            )
+
+        else:
+            raise RuntimeError(
+                "Firebase credentials are not configured."
+            )
+
+        firebase_admin.initialize_app(cred)
+
+    return firestore.client()
+
+
+def create_app(config=None):
+    app = Flask(__name__)
 
     app.config.update(
         SECRET_KEY=os.environ.get("SECRET_KEY") or secrets.token_hex(32),
-        INSTANCE_PATH=instance_path,
-        DATABASE=os.path.join(instance_path, "inquiries.db"),
         MAX_CONTENT_LENGTH=64 * 1024,
         SESSION_COOKIE_SAMESITE="Lax",
     )
 
     app.config.update(config or {})
 
-    os.makedirs(app.config["INSTANCE_PATH"], exist_ok=True)
+    # Firebase connection
+    db = initialize_firebase()
+    inquiries_collection = db.collection("inquiries")
 
-    def db():
-        return closing(sqlite3.connect(app.config["DATABASE"]))
+    # Admin authentication
+    def admin_required(f):
+        @wraps(f)
+        def decorated(*args, **kwargs):
+            username = os.environ.get("ADMIN_USERNAME", "")
+            password = os.environ.get("ADMIN_PASSWORD", "")
 
-    with db() as con, con:
-        con.execute(
-            "CREATE TABLE IF NOT EXISTS inquiries ("
-            "id INTEGER PRIMARY KEY, name TEXT, email TEXT, "
-            "service TEXT, created_at TEXT DEFAULT CURRENT_TIMESTAMP)"
-        )
+            auth = request.authorization
+
+            if (
+                not username
+                or not password
+                or not auth
+                or not secrets.compare_digest(auth.username or "", username)
+                or not secrets.compare_digest(auth.password or "", password)
+            ):
+                return Response(
+                    "Authentication required.",
+                    401,
+                    {"WWW-Authenticate": 'Basic realm="Admin Area"'}
+                )
+
+            return f(*args, **kwargs)
+
+        return decorated
 
     def csrf_token():
         return session.setdefault("csrf", secrets.token_hex(16))
@@ -61,29 +106,87 @@ def create_app(config=None):
             REVIEWS=content.REVIEWS,
             TEAM=content.TEAM,
         ), status
-        
-    @app.get("/inquiries")
-    def inquiries():
-        with db() as con:
-            con.row_factory = sqlite3.Row
-            rows = con.execute(
-                "SELECT id, name, email, service, created_at "
-                "FROM inquiries ORDER BY id DESC"
-            ).fetchall()
 
-        return render_template("inquiries.html", inquiries=rows)
+    # Display all inquiries
+    @app.get("/inquiries")
+    @admin_required
+    def inquiries():
+        documents = (
+            inquiries_collection
+            .order_by("created_at", direction=firestore.Query.DESCENDING)
+            .stream()
+        )
+
+        rows = []
+
+        for document in documents:
+            data = document.to_dict()
+
+            created_at = data.get("created_at")
+
+            if created_at:
+                created_at = created_at.strftime("%Y-%m-%d %H:%M:%S")
+            else:
+                created_at = "Pending"
+
+            rows.append({
+                "id": document.id,
+                "name": data.get("name", ""),
+                "email": data.get("email", ""),
+                "service": data.get("service", ""),
+                "created_at": created_at,
+            })
+
+        return render_template(
+            "inquiries.html",
+            inquiries=rows
+        )
+
+    # Download inquiries as CSV
+    @app.get("/download-db")
+    @admin_required
+    def download_db():
+        documents = inquiries_collection.stream()
+
+        output = io.StringIO()
+        writer = csv.writer(output)
+
+        writer.writerow([
+            "ID",
+            "Name",
+            "Email",
+            "Service",
+            "Created At"
+        ])
+
+        for document in documents:
+            data = document.to_dict()
+
+            created_at = data.get("created_at")
+
+            if created_at:
+                created_at = created_at.strftime("%Y-%m-%d %H:%M:%S")
+
+            writer.writerow([
+                document.id,
+                data.get("name", ""),
+                data.get("email", ""),
+                data.get("service", ""),
+                created_at or "",
+            ])
+
+        output.seek(0)
+
+        return send_file(
+            io.BytesIO(output.getvalue().encode("utf-8-sig")),
+            mimetype="text/csv",
+            as_attachment=True,
+            download_name="inquiries.csv"
+        )
 
     @app.get("/")
     def index():
         return page()
-    
-    @app.route("/download-db")
-    def download_db():
-        return send_file(
-            app.config["DATABASE"],
-            as_attachment=True,
-            download_name="inquiries.db"
-        )
 
     @app.post("/order")
     def order():
@@ -105,7 +208,10 @@ def create_app(config=None):
         valid = (
             0 < len(name) <= 100
             and len(email) <= 200
-            and re.fullmatch(r"[^@\s]+@[^@\s]+\.[^@\s]+", email)
+            and re.fullmatch(
+                r"[^@\s]+@[^@\s]+\.[^@\s]+",
+                email
+            )
             and service in content.SERVICES
         )
 
@@ -116,15 +222,19 @@ def create_app(config=None):
             )
             return page(request.form, 400)
 
+        # Save inquiry to Firebase
         if not request.form.get("website"):
-            with db() as con, con:
-                con.execute(
-                    "INSERT INTO inquiries (name, email, service) "
-                    "VALUES (?, ?, ?)",
-                    (name, email, service)
-                )
+            inquiries_collection.add({
+                "name": name,
+                "email": email,
+                "service": service,
+                "created_at": firestore.SERVER_TIMESTAMP,
+            })
 
-        flash("Request received. We will reach out shortly.", "success")
+        flash(
+            "Request received. We will reach out shortly.",
+            "success"
+        )
 
         return redirect(
             url_for("index", _anchor="contact"),
@@ -133,7 +243,11 @@ def create_app(config=None):
 
     return app
 
+
 app = create_app()
 
+
 if __name__ == "__main__":
-    app.run(debug=os.environ.get("FLASK_DEBUG") == "1")
+    app.run(
+        debug=os.environ.get("FLASK_DEBUG") == "1"
+    )
