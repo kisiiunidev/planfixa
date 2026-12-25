@@ -75,6 +75,7 @@ def create_app(config=None):
                 or not secrets.compare_digest(auth.username or "", username)
                 or not secrets.compare_digest(auth.password or "", password)
             ):
+                
                 return Response(
                     "Authentication required.",
                     401,
