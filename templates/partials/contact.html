@@ -1,0 +1,24 @@
+<footer id="contact" class="contact section">
+  <div class="container">
+    <div class="stack">
+      <h2>Order a service</h2>
+      <p>Tell us what you are building and we will reply within one business day with timeline and scope options.</p>
+      <p class="copyright">© {{ year }} Planfixa Digital. All rights reserved.</p>
+    </div>
+    <form class="form" method="post" action="{{ url_for('order') }}#contact">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="honeypot" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+      <label>Your name <input name="name" required maxlength="100" autocomplete="name" placeholder="Alex Rivera" value="{{ form.get('name', '') }}"></label>
+      <label>Work email <input name="email" type="email" required maxlength="200" autocomplete="email" placeholder="alex@company.com" value="{{ form.get('email', '') }}"></label>
+      <label class="wide">Service needed
+        <select name="service">
+          {% for option in SERVICES %}<option {% if form.get('service') == option %}selected{% endif %}>{{ option }}</option>{% endfor %}
+        </select>
+      </label>
+      <div class="form-footer wide">
+        <button class="btn btn-primary" type="submit"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg> Start a project</button>
+        {% for category, message in get_flashed_messages(with_categories=true) %}<span role="status" class="label {{ category }}">{{ message }}</span>{% endfor %}
+      </div>
+    </form>
+  </div>
+</footer>

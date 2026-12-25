@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="container section">
+    <div class="stack">
+      <h1>Graphic designing, website development services</h1>
+      <p class="lead">Custom brand identities, responsive websites, and digital products crafted for clarity and speed.</p>
+      <div class="actions">
+        <a class="btn btn-light" href="#projects">Explore work</a>
+        <a class="btn btn-primary" href="#contact">Order a service</a>
+      </div>
+    </div>
+    <div class="phone"><img src="{{ url_for('static', filename='img/' ~ 'image_1' ~ '.webp') }}" alt="Planfixa Digital mobile commerce and brand showcase"></div>
+  </div>
+</section>
+
+<main id="main">
+  <section id="about" class="section">
+    <div class="container split about">
+      <div class="stack">
+        <h2 class="title">About Planfixa Digital</h2>
+        <p class="lead muted">We pair strategic graphic design with clean, responsive web engineering. Whether you need a cohesive visual identity, a high-converting landing page, or a full-scale web platform, our studio builds work that looks sharp on every screen.</p>
+      </div>
+      <img class="photo" loading="lazy" src="{{ url_for('static', filename='img/' ~ 'image_2' ~ '.webp') }}" alt="Designers collaborating at Planfixa Digital studio">
+    </div>
+  </section>
+
+  <section id="why-us" class="why">
+    <h2 class="title container">Why Planfixa Digital</h2>
+    <div class="band">
+      <div class="container grid columns">
+        {% for f in FEATURES %}
+        <article class="feature">
+          <header><span class="number">{{ f.number }}</span><h3>{{ f.title }}</h3></header>
+          <p>{{ f.text }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="projects" class="section projects">
+    <div class="container">
+      <div class="section-head">
+        <h2 class="title">Sample Projects</h2>
+        <p class="muted">Recent graphic design systems and responsive websites shipped for client teams.</p>
+      </div>
+      <div class="grid columns">
+        {% for project in PROJECTS %}
+        <article class="card">
+          <img loading="lazy" src="{{ url_for('static', filename='img/' ~ project.image ~ '.webp') }}" alt="{{ project.alt }}">
+          <div class="card-body">
+            <span class="tag">{{ project.category }}</span>
+            <h3>{{ project.title }}</h3>
+            <p class="muted">{{ project.text }}</p>
+            <a class="more label" href="#contact">Request similar work <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h12.2l-5.6-5.6L12 4l8 8-8 8-1.4-1.4 5.6-5.6H4z"/></svg></a>
+          </div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="section">
+    <div class="container">
+      <div class="section-head"><h2 class="title">Reviews</h2></div>
+      <div class="grid columns">
+        {% for review in REVIEWS %}
+        <article class="card quote">
+          <header><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg><h3>{{ review.title }}</h3></header>
+          <p class="muted">{{ review.quote }}</p>
+          <footer class="person"><span class="initials" aria-hidden="true">{{ review.initials }}</span><span class="label">{{ review.author }}</span></footer>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <section id="company" class="section company">
+    <div class="container split">
+      <img class="photo" loading="lazy" src="{{ url_for('static', filename='img/' ~ 'image_6' ~ '.webp') }}" alt="Planfixa Digital creative team gathered around a laptop">
+      <div class="stack">
+        <h2 class="title">About the company</h2>
+        <p class="lead muted">Founded as a multidisciplinary creative studio, Planfixa Digital partners with ambitious startups and established businesses alike. Our mission is straightforward: combine memorable visual craft with dependable web engineering so every client launches with confidence.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" class="section team">
+    <div class="container">
+      <h2 class="title">Meet the Team</h2>
+      <div class="grid columns">
+        {% for member in TEAM %}
+        <article>
+          <img loading="lazy" src="{{ url_for('static', filename='img/' ~ member.image ~ '.webp') }}" alt="{{ member.name }}, {{ member.role }}">
+          <h3>{{ member.name }}</h3>
+          <p class="label">{{ member.role }}</p>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}

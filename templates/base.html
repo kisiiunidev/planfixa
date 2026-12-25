@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Planfixa Digital | Graphic Design &amp; Website Development</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo.png') }}">
+  <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
+</head>
+<body>
+    {% include "partials/header.html" %}
+    {% block content %}{% endblock %}
+    {% include "partials/contact.html" %}
+  <script src="{{ url_for('static', filename='js/drawer.js') }}" defer></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+<div class="header">
+  <header class="container">
+    <a href="{{ url_for('index') }}"><img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="Planfixa Digital" width="65" height="56"></a>
+    <nav class="nav" aria-label="Primary">
+      {% for label, anchor in NAV %}<a href="#{{ anchor }}">{{ label }}</a>{% endfor %}
+      <a class="btn btn-primary" href="#contact">Order a service</a>
+    </nav>
+    <button id="drawer-open" class="icon-btn menu-toggle" type="button" aria-label="Open menu" aria-controls="drawer" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v2H3zM3 11h18v2H3zM3 16h18v2H3z"/></svg></button>
+  </header>
+</div>
+
+<dialog id="drawer" class="drawer" aria-label="Menu">
+  <div class="drawer-inner">
+    <div class="drawer-top">
+      <img class="logo" src="{{ url_for('static', filename='img/logo.png') }}" alt="" width="65" height="56">
+      <button class="icon-btn" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5L19 17.6 17.6 19 5 6.4zM17.6 5L19 6.4 6.4 19 5 17.6z"/></svg></button>
+    </div>
+    <nav aria-label="Mobile">
+      {% for label, anchor in NAV %}<a href="#{{ anchor }}" data-close>{{ label }}</a>{% endfor %}
+    </nav>
+    <a class="btn btn-primary" href="#contact" data-close>Order a service</a>
+  </div>
+</dialog>
