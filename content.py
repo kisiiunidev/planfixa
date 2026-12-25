@@ -21,21 +21,21 @@ FEATURES = [
 PROJECTS = [
     {
         "image": "image_3",
-        "alt": "Verde Botanicals brand identity and packaging",
-        "title": "Verde Botanicals",
-        "text": "Logo system, embossed packaging, and retail lookbook for a skincare launch."
+        "alt": "Clothing Website responsive web application",
+        "title": "Clothing Website",
+        "text": "Responsive marketing site and interactive product dashboard for a B2B SaaS team."
     },
     {
         "image": "image_4",
-        "alt": "Kanso Analytics responsive web application",
-        "title": "Kanso Analytics",
-        "text": "Responsive marketing site and interactive product dashboard for a B2B SaaS team."
+        "alt": "Mpesa stk push payment gateway interface",
+        "title": "Mpesa Payment Integration",
+        "text": "Responsive payment interface for Mpesa stk push functionality."
     },
     {
         "image": "image_5",
         "alt": "Hilford Press online bookstore interface",
-        "title": "Hilford Press Store",
-        "text": "Editorial catalog system and mobile-first storefront for an independent publisher."
+        "title": "Chat app",
+        "text": "Responsive chat application interface for a B2B SaaS team."
     }
 ]
 
@@ -76,7 +76,9 @@ TEAM = [
 SERVICES = [
     "Graphic Design & Brand Identity",
     "Responsive Website Development",
-    "Full Brand & Website Package"
+    "Full Brand & Website Package",
+    "Video Editing",
+    "Social Media Management"
 ]
 
 NAV = [("About", "about"), ("Our Work", "projects"), ("Company", "company"), ("Contact", "contact")]
