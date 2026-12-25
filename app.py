@@ -109,7 +109,7 @@ def create_app(config=None):
 
     # Display all inquiries
     @app.get("/inquiries")
-    @admin_required
+    # @admin_required
     def inquiries():
         documents = (
             inquiries_collection
