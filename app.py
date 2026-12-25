@@ -4,6 +4,7 @@ import csv
 import json
 import secrets
 import io
+from dotenv import load_dotenv
 
 from functools import wraps
 from datetime import date, datetime, timezone
@@ -18,7 +19,7 @@ from flask import (
 
 import content
 
-
+load_dotenv()
 def initialize_firebase():
     try:
         firebase_admin.get_app()
@@ -250,5 +251,6 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(
+        host="0.0.0.0",
         debug=os.environ.get("FLASK_DEBUG") == "1"
     )

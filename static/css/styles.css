@@ -1,7 +1,7 @@
 /* ===== Colours and fonts ===== */
 :root {
-  --cyan: #5be8ff; --navy: #001945; --blue: #004aad; --deep-blue: #00357f;
-  --orange: #c65402; --orange-light: #ff8d4f; --teal: #006971;
+  --cyan: #d7faff47; --navy: #001945; --blue: #d7faffb5; --deep-blue: #032049c8;
+  --orange: #c65402; --orange-light: #ff8d4f; --teal: #006971b0;
   --text: #191b22; --muted: #434653; --line: #c3c6d5; --soft: #f3f3fc; --white: #fff; --error: #ba1a1a;
   --heading: "Instrument Sans", sans-serif;
   --body: "Alata", sans-serif;
@@ -34,7 +34,7 @@ h3 { font-size: 20px; line-height: 28px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 16px 32px; border-radius: 999px; text-transform: uppercase; }
 .btn-primary { background: var(--deep-blue); color: var(--white); }
 .btn-primary:hover { background: var(--blue); }
-.btn-light { background: var(--white); color: var(--navy); }
+.btn-light { background: var(--white); color: var(--navy); border: 1px solid var(--orange); }
 .btn-light:hover { background: #ededf6; }
 .icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 50%; background: #ededf6; color: var(--navy); }
 
@@ -96,17 +96,17 @@ html:has(.drawer[open]) { overflow: hidden; }
 .initials { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--deep-blue); color: var(--white); font: 600 12px var(--heading); }
 
 /* ===== Team ===== */
-.team { background: var(--blue); color: var(--white); }
+.team { background: var(--blue); color: var(--text); }
 .team .title { color: var(--orange-light); margin-bottom: 32px; }
-.team h3 { color: var(--cyan); margin-top: 16px; }
-.team img { width: 160px; height: 160px; object-fit: cover; border: 2px solid var(--cyan); border-radius: 24px; }
+.team h3 { color: var(--deep-blue); margin-top: 16px; }
+.team img { width: 160px; height: 160px; object-fit: cover; border: 2px solid var(--deep-blue); border-radius: 24px; }
 
 /* ===== Contact ===== */
 .contact { background: var(--navy); color: var(--white); }
 .contact .container { display: grid; gap: 32px; align-items: start; }
 .contact .stack { gap: 16px; }
-.contact h2 { font-size: 28px; line-height: 36px; color: var(--cyan); }
-.copyright { padding-top: 16px; font: 600 12px/16px var(--heading); color: var(--cyan); }
+.contact h2 { font-size: 28px; line-height: 36px; color: var(--line); }
+.copyright { padding-top: 16px; font: 600 12px/16px var(--heading); color: var(--soft); }
 .form { display: grid; gap: 16px; padding: 24px; border-radius: 16px; background: var(--white); color: var(--text); }
 .form label { display: flex; flex-direction: column; gap: 4px; font: 600 12px/16px var(--heading); letter-spacing: .5px; }
 .form input, .form select { width: 100%; min-width: 0; height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--white); font: 16px var(--body); }
